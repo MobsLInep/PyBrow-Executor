@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pybrow-api-secret
+  namespace: pybrow-control
+type: Opaque
+stringData:
+  PYBROW_API_AUTH_TOKEN: "replace-with-secret-manager-in-production"
+  PYBROW_DATABASE_URL: "postgresql+asyncpg://pybrow:replace@postgres.pybrow-control:5432/pybrow"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pybrow-config
+  namespace: pybrow-control
+data:
+  PYBROW_NATS_URL: "nats://nats.pybrow-control:4222"
+  PYBROW_SANDBOX_BACKEND: "docker"
+  PYBROW_SANDBOX_IMAGE: "registry.example.com/pybrow-python-runner:latest"
+  PYBROW_SANDBOX_RUNTIME: "runsc"
+  PYBROW_MAX_CPU_MILLIS: "500"
+  PYBROW_MAX_MEMORY_MB: "256"
+  PYBROW_MAX_TIMEOUT_SECONDS: "10"
+  PYBROW_MAX_OUTPUT_BYTES: "1000000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pybrow-api-secret
+  namespace: pybrow-exec
+type: Opaque
+stringData:
+  PYBROW_API_AUTH_TOKEN: "replace-with-secret-manager-in-production"
+  PYBROW_DATABASE_URL: "postgresql+asyncpg://pybrow:replace@postgres.pybrow-control:5432/pybrow"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pybrow-config
+  namespace: pybrow-exec
+data:
+  PYBROW_NATS_URL: "nats://nats.pybrow-control:4222"
+  PYBROW_SANDBOX_BACKEND: "local"
+  PYBROW_MAX_CPU_MILLIS: "500"
+  PYBROW_MAX_MEMORY_MB: "256"
+  PYBROW_MAX_TIMEOUT_SECONDS: "10"
+  PYBROW_MAX_OUTPUT_BYTES: "1000000"

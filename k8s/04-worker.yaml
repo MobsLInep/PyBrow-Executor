@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pybrow-worker
+  namespace: pybrow-exec
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: pybrow-worker
+  template:
+    metadata:
+      labels:
+        app: pybrow-worker
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      containers:
+        - name: worker
+          image: registry.example.com/pybrow-api:latest
+          command: ["python", "-m", "pybrow.worker"]
+          envFrom:
+            - configMapRef:
+                name: pybrow-config
+            - secretRef:
+                name: pybrow-api-secret
+          env:
+            - name: PYBROW_WORKER_CONCURRENCY
+              value: "8"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "4"
+              memory: 2Gi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+

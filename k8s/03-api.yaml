@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pybrow-api
+  namespace: pybrow-control
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pybrow-api
+  template:
+    metadata:
+      labels:
+        app: pybrow-api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: registry.example.com/pybrow-api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pybrow-config
+            - secretRef:
+                name: pybrow-api-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pybrow-api
+  namespace: pybrow-control
+spec:
+  selector:
+    app: pybrow-api
+  ports:
+    - port: 80
+      targetPort: 8000
+
